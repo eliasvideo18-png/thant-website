@@ -1,0 +1,282 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>THANT</title>
+  <meta name="description" content="THANT — a Google‑style search landing page with sign‑in and quick tabs." />
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='black'/%3E%3Ctext x='50%' y='54%' dominant-baseline='middle' text-anchor='middle' font-family='Inter,Arial' font-size='36' fill='white'%3ET%3C/text%3E%3C/svg%3E" />
+  <style>
+    :root{
+      --bg:#0b0f1a;
+      --fg:#e8ebf3;
+      --muted:#b6bdd3;
+      --accent:#7aa2ff;
+      --glow1:#5b8aff55;
+      --glow2:#9a7aff55;
+      --ring:#2a3555;
+      --card:#0f1524;
+    }
+    *{box-sizing:border-box}
+    html,body{height:100%}
+    body{
+      margin:0;
+      font-family: ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial, "Apple Color Emoji","Segoe UI Emoji";
+      color:var(--fg);
+      background: radial-gradient(1200px 800px at 20% 10%, var(--glow1), transparent 60%),
+                  radial-gradient(1000px 700px at 80% 20%, var(--glow2), transparent 55%),
+                  linear-gradient(180deg, #0a0e19, #080a12 60%, #070910);
+      min-height:100%;
+      backdrop-filter: saturate(1.2);
+    }
+    .noise{position:fixed;inset:0;pointer-events:none;opacity:.04;background-image:url('data:image/svg+xml;utf8,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 width=%22160%22 height=%22160%22 viewBox=%220 0 160 160%22%3E%3Cfilter id=%22n%22%3E%3CfeTurbulence type=%22fractalNoise%22 baseFrequency=%220.9%22 numOctaves=%222%22 stitchTiles=%22stitch%22/%3E%3CfeColorMatrix type=%22saturate%22 values=%220%22/%3E%3C/filter%3E%3Crect filter=%22url(%23n)%22 width=%22100%25%22 height=%22100%25%22 opacity=%221%22/%3E%3C/svg%3E');mix-blend-mode:soft-light}
+
+    header{
+      display:flex;align-items:center;justify-content:space-between;
+      padding:16px 20px; position:sticky; top:0; z-index:10; backdrop-filter: blur(8px);
+      background: linear-gradient(180deg, rgba(14,18,34,.7), rgba(14,18,34,.15) 85%, transparent);
+      border-bottom:1px solid rgba(122,162,255,.08);
+    }
+    .brand{display:flex;align-items:center;gap:10px;text-decoration:none;color:var(--fg)}
+    .logo{
+      font-weight:800; letter-spacing:.08em; font-size:28px;
+      color:white; text-shadow:0 0 18px rgba(255,255,255,.45), 0 0 40px rgba(122,162,255,.45);
+    }
+    .beta{font-size:12px;color:var(--muted);background:rgba(122,162,255,.15);border:1px solid var(--ring);padding:4px 8px;border-radius:999px}
+
+    .auth{
+      display:flex; align-items:center; gap:10px;
+    }
+    .btn{appearance:none;border:1px solid var(--ring);background:rgba(255,255,255,.02);color:var(--fg);
+      padding:10px 14px;border-radius:12px;cursor:pointer;transition:.2s ease; font-weight:600}
+    .btn:hover{transform:translateY(-1px); box-shadow:0 8px 28px rgba(122,162,255,.15)}
+    .avatar{width:36px;height:36px;border-radius:50%;background:linear-gradient(135deg,#2a3355,#1b2040);display:grid;place-items:center;border:1px solid var(--ring);font-weight:700}
+
+    main{display:grid;place-items:center;padding:6vh 16px}
+    .wrap{max-width:760px;width:100%; text-align:center}
+
+    .title{font-size:84px;line-height:1;margin:12vh 0 16px 0; font-weight:900; color:white; text-shadow:0 0 28px rgba(255,255,255,.5), 0 0 80px rgba(122,162,255,.6)}
+    @media (max-width:640px){.title{font-size:56px}}
+
+    .search{
+      display:flex;gap:10px; align-items:center; border:1px solid var(--ring);
+      background:rgba(255,255,255,.04); border-radius:999px; padding:10px 14px; backdrop-filter: blur(6px);
+      box-shadow: inset 0 0 0 1px rgba(255,255,255,.02), 0 20px 60px rgba(122,162,255,.14);
+    }
+    .search input{
+      flex:1; background:transparent; border:0; outline:0; color:var(--fg); font-size:18px;
+    }
+    .search .icon{width:20px;height:20px;opacity:.8}
+    .cta{display:flex;gap:10px;justify-content:center;margin-top:16px}
+
+    .quick-tabs{display:flex;justify-content:center;gap:18px;margin:32px 0 0 0; flex-wrap:wrap}
+    .qtab{display:flex; align-items:center; gap:10px; padding:12px 16px; border-radius:14px;
+      background:rgba(255,255,255,.04); border:1px solid var(--ring); text-decoration:none; color:var(--fg);
+      transition:.2s ease; min-width:160px}
+    .qtab:hover{transform:translateY(-2px); box-shadow:0 16px 40px rgba(122,162,255,.18)}
+    .qtab svg{width:22px;height:22px}
+
+    footer{color:var(--muted); text-align:center; margin:8vh 0 40px}
+
+    /* Modal */
+    dialog{ border:none; border-radius:18px; padding:0; background:var(--card); color:var(--fg); width:min(92vw,420px); }
+    dialog::backdrop{ background:rgba(0,0,0,.6); backdrop-filter: blur(2px)}
+    .modal{ padding:18px 18px 22px 18px}
+    .modal header{ position:unset; background:transparent; border:0; padding:6px 0 12px 0}
+    .field{ display:flex; flex-direction:column; gap:6px; margin:10px 0}
+    .field input{ padding:12px 14px; border-radius:12px; border:1px solid var(--ring); background:#0c1221; color:var(--fg)}
+    .muted{ color:var(--muted); font-size:12px}
+    .row{display:flex; gap:10px}
+    .row .btn{ flex:1 }
+
+    /* Link underline animation */
+    a.link{ position:relative }
+    a.link::after{content:"";position:absolute;left:0;right:100%;bottom:-2px;height:2px;background:linear-gradient(90deg,var(--accent),transparent);transition:right .25s ease}
+    a.link:hover::after{right:0}
+
+  </style>
+</head>
+<body>
+  <div class="noise" aria-hidden="true"></div>
+
+  <header>
+    <a href="#" class="brand" aria-label="THANT Home">
+      <span class="logo">THANT</span>
+      <span class="beta">search</span>
+    </a>
+    <div class="auth" id="authArea">
+      <button class="btn" id="signInBtn" aria-haspopup="dialog">Sign in</button>
+    </div>
+  </header>
+
+  <main>
+    <div class="wrap">
+      <h1 class="title" aria-label="THANT">THANT</h1>
+
+      <form id="searchForm" class="search" role="search" aria-label="Search THANT">
+        <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+        <input id="q" name="q" type="search" placeholder="Search the web" autocomplete="off" aria-label="Search" />
+        <button type="submit" class="btn">Search</button>
+      </form>
+      <div class="cta">
+        <button class="btn" id="luckyBtn" title="I'm Feeling Lucky">I'm Feeling Lucky</button>
+      </div>
+
+      <nav class="quick-tabs" aria-label="Quick tabs">
+        <a class="qtab" href="https://www.youtube.com" target="_blank" rel="noopener noreferrer">
+          <!-- YouTube logo -->
+          <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M23.5 7.1a4 4 0 0 0-2.8-2.9C18.7 3.6 12 3.6 12 3.6s-6.7 0-8.7.6A4 4 0 0 0 .5 7.1 41.7 41.7 0 0 0 0 12a41.7 41.7 0 0 0 .5 4.9 4 4 0 0 0 2.8 2.9c2 .6 8.7.6 8.7.6s6.7 0 8.7-.6a4 4 0 0 0 2.8-2.9c.3-1.6.5-3.3.5-4.9s-.2-3.3-.5-4.9zM9.6 15.5V8.5l6.2 3.5-6.2 3.5z"/></svg>
+          <span>YouTube</span>
+        </a>
+        <a class="qtab" href="https://chat.openai.com" target="_blank" rel="noopener noreferrer">
+          <!-- ChatGPT-esque knot mark (simplified) -->
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M12 2.5c-2.6 0-4.7 2.1-4.7 4.7v.3A4.7 4.7 0 0 0 3.5 12c0 2.6 2.1 4.7 4.7 4.7h.3a4.7 4.7 0 0 0 4.7 4.8c2.6 0 4.7-2.1 4.7-4.7v-.3a4.7 4.7 0 0 0 3.8-4.6c0-2.6-2.1-4.7-4.7-4.7h-.3A4.7 4.7 0 0 0 12 2.5z"/>
+            <path d="M8.5 7.5l3.5 2 3.5-2m-7 4 3.5 2 3.5-2m-7 4 3.5 2 3.5-2"/>
+          </svg>
+          <span>ChatGPT</span>
+        </a>
+        <a class="qtab" href="https://www.instagram.com" target="_blank" rel="noopener noreferrer">
+          <!-- Instagram glyph -->
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <rect x="3" y="3" width="18" height="18" rx="5"/>
+            <circle cx="12" cy="12" r="4"/>
+            <circle cx="17.5" cy="6.5" r=".8" fill="currentColor" stroke="none"/>
+          </svg>
+          <span>Instagram</span>
+        </a>
+      </nav>
+
+      <footer>
+        <small>Made with ❤ — This is a demo; sign‑in is client‑side only.</small>
+      </footer>
+    </div>
+  </main>
+
+  <!-- Sign-in Modal -->
+  <dialog id="authModal" aria-labelledby="authTitle">
+    <div class="modal">
+      <header>
+        <h2 id="authTitle">Sign in to THANT</h2>
+      </header>
+      <form id="authForm" method="dialog">
+        <div class="field">
+          <label for="email">Email</label>
+          <input id="email" name="email" type="email" inputmode="email" autocomplete="email" required placeholder="you@example.com" />
+        </div>
+        <div class="field">
+          <label for="password">Password</label>
+          <input id="password" name="password" type="password" autocomplete="current-password" required placeholder="••••••••" />
+          <span class="muted">Demo only: any non‑empty email & password will sign you in locally.</span>
+        </div>
+        <div class="row" style="margin-top:14px">
+          <button class="btn" value="cancel" formnovalidate>Cancel</button>
+          <button class="btn" id="authSubmit" value="default">Continue</button>
+        </div>
+      </form>
+    </div>
+  </dialog>
+
+  <script>
+    const q = document.getElementById('q');
+    const form = document.getElementById('searchForm');
+    const luckyBtn = document.getElementById('luckyBtn');
+
+    form.addEventListener('submit', (e)=>{
+      e.preventDefault();
+      const query = q.value.trim();
+      if(!query){ q.focus(); return; }
+      const url = `https://www.google.com/search?q=${encodeURIComponent(query)}`;
+      window.open(url, '_blank', 'noopener');
+    });
+
+    luckyBtn.addEventListener('click', ()=>{
+      const query = q.value.trim() || 'THANT';
+      const url = `https://www.google.com/search?q=${encodeURIComponent(query)}&btnI=I`;
+      window.open(url, '_blank', 'noopener');
+    });
+
+    // --- Auth (client-side demo) ---
+    const signInBtn = document.getElementById('signInBtn');
+    const authArea = document.getElementById('authArea');
+    const modal = document.getElementById('authModal');
+    const authForm = document.getElementById('authForm');
+
+    function initialsFromEmail(email){
+      const name = (email.split('@')[0] || '').replace(/[^a-zA-Z0-9]+/g,' ').trim();
+      if(!name) return 'U';
+      const parts = name.split(' ').filter(Boolean);
+      const first = parts[0]?.[0] || '';
+      const last = parts[1]?.[0] || '';
+      return (first + last).toUpperCase() || name.slice(0,2).toUpperCase();
+    }
+
+    function renderSignedOut(){
+      authArea.innerHTML = '';
+      const btn = document.createElement('button');
+      btn.className = 'btn';
+      btn.id = 'signInBtn';
+      btn.textContent = 'Sign in';
+      btn.setAttribute('aria-haspopup','dialog');
+      btn.addEventListener('click', ()=> modal.showModal());
+      authArea.appendChild(btn);
+    }
+
+    function renderSignedIn(user){
+      authArea.innerHTML = '';
+      const avatar = document.createElement('div');
+      avatar.className = 'avatar';
+      avatar.title = user.email;
+      avatar.textContent = user.initials;
+
+      const menuBtn = document.createElement('button');
+      menuBtn.className = 'btn';
+      menuBtn.textContent = 'Sign out';
+      menuBtn.addEventListener('click', ()=>{
+        localStorage.removeItem('thantUser');
+        renderSignedOut();
+      });
+
+      authArea.appendChild(avatar);
+      authArea.appendChild(menuBtn);
+    }
+
+    function loadSession(){
+      try{
+        const raw = localStorage.getItem('thantUser');
+        if(!raw) return null;
+        return JSON.parse(raw);
+      }catch(e){ return null }
+    }
+
+    function saveSession(user){
+      localStorage.setItem('thantUser', JSON.stringify(user));
+    }
+
+    // Init
+    const session = loadSession();
+    if(session) renderSignedIn(session); else renderSignedOut();
+
+    // Events
+    signInBtn?.addEventListener('click', ()=> modal.showModal());
+
+    authForm.addEventListener('submit', (e)=>{
+      e.preventDefault();
+      const email = document.getElementById('email').value.trim();
+      const password = document.getElementById('password').value;
+      if(!email || !password){ return; }
+      const user = { email, initials: initialsFromEmail(email) };
+      saveSession(user);
+      modal.close();
+      renderSignedIn(user);
+    });
+
+    // Keyboard niceties
+    document.addEventListener('keydown', (e)=>{
+      if(e.key==='/' && document.activeElement.tagName !== 'INPUT'){
+        e.preventDefault(); q.focus();
+      }
+    });
+  </script>
+</body>
+</html>
